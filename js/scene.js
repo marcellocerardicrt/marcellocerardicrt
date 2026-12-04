@@ -14,46 +14,70 @@
       var h = Math.max(o, c) + r() * .9 + .1, l = Math.min(o, c) - r() * .9 - .1; if (ph === 2) l -= 1.4;
       C.push({ o: o, c: c, h: h, l: l, k: ph }); p = c * .985;
     }
-    var rowsZ = [0, -9, -20], W2, H2, dpr = Math.min(1.5, devicePixelRatio || 1);
+    var rowsZ = [0, -8, -18], RA = [1, .62, .38], W2, H2, dpr = Math.min(2, devicePixelRatio || 1);
     function rs() { W2 = innerWidth; H2 = innerHeight; cv.width = W2 * dpr; cv.height = H2 * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     rs(); addEventListener('resize', rs);
     var mx2 = 0, tx2 = 0; addEventListener('pointermove', function (e) { tx2 = e.clientX / W2 - .5; }, { passive: true });
-    var t1 = performance.now(), sy = 0;
-    function priceAt(x) { var k = C[Math.max(0, Math.min(C.length - 1, Math.round(x / 1.15)))]; return (k.o + k.c) / 2; }
+    var t1 = performance.now(), sy = null, NC = C.length, SPAN = NC * 1.15;
+    function kAt(j, ri) { j = ((j % NC) + NC) % NC; return C[(j + ri * 97) % NC]; }
+    function priceAt(x) { var k = kAt(Math.round(x / 1.15), 0); return (k.o + k.c) / 2; }
     function draw(now) {
-      var t = RMf ? 4 : (now - t1) / 1000; mx2 += (tx2 - mx2) * .05;
-      var camX = 6 + ((t * 1.6 + scrollY * .035) % 600), f = Math.min(W2, H2) * 1.6;
-      sy += (priceAt(camX + 10) - sy) * .05;
-      var cy = sy + 1.6, cz = 6.2, ox = W2 > 900 ? W2 * .78 : W2 * .62, oy = W2 > 900 ? H2 * .55 : H2 * .32;
-      function P(x, y, z) { var dx = x - (camX - 3 + mx2 * 3), dz = cz - z, d = dx; return d < .5 ? null : [ox + (-(dz) / d) * f * .9 + (dx - 14) * 0, oy - (y - cy) / d * f]; }
+      var t = (now - t1) / 1000; mx2 += (tx2 - mx2) * .05;
+      var camX = 6 + t * (RMf ? 1.4 : 3.2) + scrollY * .02;
+      var tgt = priceAt(camX + 4); if (sy === null) sy = tgt; sy += (tgt - sy) * .03;
+      var mob = W2 < 900, f = (mob ? H2 * .9 : Math.min(W2, H2) * 1.25);
+      var cx = camX - 5 + mx2 * 2, cy = sy + 2.4 + Math.sin(t * .4) * .5, cz = 13 + Math.sin(t * .15) * 1.2;
+      var th = .32 + Math.sin(t * .1) * .05, ct = Math.cos(th), st = Math.sin(th);
+      var ox = mob ? W2 * .5 : W2 * .5, oy = mob ? H2 * .42 : H2 * .52;
+      function P(x, y, z) {
+        var dx = x - cx, D = cz - z, dep = D * ct + dx * st; if (dep < .6) return null;
+        var xr = dx * ct - D * st; return [ox + xr / dep * f, oy - (y - cy) / dep * f, dep];
+      }
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W2, H2);
-      var items = [];
+      // griglia del pavimento che scorre
+      ctx.lineWidth = 1;
+      var gy = sy - 7;
+      for (var gx = Math.floor((camX - 20) / 3) * 3; gx < camX + 60; gx += 3) {
+        var g1 = P(gx, gy, 10), g2 = P(gx, gy, -40); if (!g1 || !g2) continue;
+        ctx.strokeStyle = 'rgba(61,220,151,.10)'; ctx.beginPath(); ctx.moveTo(g1[0], g1[1]); ctx.lineTo(g2[0], g2[1]); ctx.stroke();
+      }
+      for (var gz = 10; gz > -40; gz -= 3) {
+        var h1 = P(camX - 20, gy, gz), h2 = P(camX + 60, gy, gz); if (!h1 || !h2) continue;
+        ctx.strokeStyle = 'rgba(61,220,151,' + (.10 * Math.max(0, 1 - (10 - gz) / 50)) + ')'; ctx.beginPath(); ctx.moveTo(h1[0], h1[1]); ctx.lineTo(h2[0], h2[1]); ctx.stroke();
+      }
+      var items = [], j0 = Math.floor((camX - 26) / 1.15), edge = camX + 36;
       rowsZ.forEach(function (z, ri) {
-        for (var j = Math.floor(camX / 1.15); j < Math.floor(camX / 1.15) + 70; j++) {
-          if (j < 0 || j >= C.length) continue;
-          var x = j * 1.15, k = C[(j + ri * 97) % C.length], d = x - (camX - 3);
-          if (d < 1) continue;
-          items.push({ x: x, z: z, k: k, d: d + ri * 6, a: [1, .7, .45][ri] });
+        for (var j = j0; j < j0 + 80; j++) {
+          var x = j * 1.15, k = kAt(j, ri), pp = P(x, 0, z); if (!pp) continue;
+          items.push({ x: x, z: z, k: k, d: pp[2], a: RA[ri], g: Math.max(0, Math.min(1, (edge - x) / 5)) });
         }
       });
       items.sort(function (a, b) { return b.d - a.d; });
       items.forEach(function (it) {
-        var k = it.k, x = it.x, z = it.z, fog = Math.min(1, Math.exp(-it.d * .022) * it.a * 1.25);
+        var k = it.k, x = it.x, z = it.z, fog = Math.min(1, Math.exp(-it.d * .028) * it.a * 1.5) * it.g;
+        if (fog < .02) return;
         var sig = k.k === 0 || k.k === 2 || (k.k > 2 && k.k < 8), up = k.c >= k.o;
-        var col = k.k === 0 ? '255,255,255' : k.k === 2 ? '255,59,74' : sig ? '61,220,151' : up ? '190,196,194' : '70,70,70';
-        var top = Math.max(k.o, k.c), bot = Math.min(k.o, k.c); if (top - bot < .08) top = bot + .08;
-        var a = P(x - .31, top, z + .31), b = P(x + .31, top, z + .31), c = P(x + .31, bot, z + .31), d = P(x - .31, bot, z + .31);
-        var a2 = P(x - .31, top, z - .31), b2 = P(x + .31, top, z - .31), c2 = P(x + .31, bot, z - .31);
-        if (!a || !b || !c || !d || !a2 || !b2 || !c2) return;
-        var wh = P(x, k.h, z), wl = P(x, k.l, z);
-        if (wh && wl) { ctx.strokeStyle = 'rgba(255,255,255,' + (.35 * fog) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(wh[0], wh[1]); ctx.lineTo(wl[0], wl[1]); ctx.stroke(); }
-        if (sig) { ctx.shadowColor = 'rgba(' + col + ',' + (.8 * fog) + ')'; ctx.shadowBlur = 24; }
-        ctx.fillStyle = 'rgba(' + col + ',' + (.55 * fog) + ')'; ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b2[0], b2[1]); ctx.lineTo(c2[0], c2[1]); ctx.lineTo(c[0], c[1]); ctx.fill();
-        ctx.fillStyle = 'rgba(' + col + ',' + (.75 * fog) + ')'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]); ctx.lineTo(b[0], b[1]); ctx.fill();
-        ctx.fillStyle = 'rgba(' + col + ',' + (.9 * fog) + ')'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.fill();
+        var col = k.k === 0 ? '255,255,255' : k.k === 2 ? '255,59,74' : sig ? '61,220,151' : up ? '190,196,194' : '90,90,90';
+        var mid = (k.o + k.c) / 2, gs = it.g;
+        var top = mid + (Math.max(k.o, k.c) - mid) * gs, bot = mid - (mid - Math.min(k.o, k.c)) * gs; if (top - bot < .08) top = bot + .08;
+        var w = .31, a = P(x - w, top, z + w), b = P(x + w, top, z + w), c = P(x + w, bot, z + w), d = P(x - w, bot, z + w);
+        var a2 = P(x - w, top, z - w), b2 = P(x + w, top, z - w), d2 = P(x - w, bot, z - w);
+        if (!a || !b || !c || !d || !a2 || !b2 || !d2) return;
+        var wh = P(x, mid + (k.h - mid) * gs, z), wl = P(x, mid - (mid - k.l) * gs, z);
+        if (wh && wl) { ctx.strokeStyle = 'rgba(255,255,255,' + (.4 * fog) + ')'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(wh[0], wh[1]); ctx.lineTo(wl[0], wl[1]); ctx.stroke(); }
+        if (sig) { ctx.shadowColor = 'rgba(' + col + ',' + (.9 * fog) + ')'; ctx.shadowBlur = 28; }
+        ctx.fillStyle = 'rgba(' + col + ',' + (.45 * fog) + ')'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a2[0], a2[1]); ctx.lineTo(d2[0], d2[1]); ctx.lineTo(d[0], d[1]); ctx.fill();
+        ctx.fillStyle = 'rgba(' + col + ',' + (.7 * fog) + ')'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]); ctx.lineTo(b[0], b[1]); ctx.fill();
+        ctx.fillStyle = 'rgba(' + col + ',' + (.92 * fog) + ')'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.fill();
         ctx.shadowBlur = 0;
+        // linee tratteggiate del range sulla fila principale
+        if (k.k === 0 && z === 0) {
+          ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(61,220,151,' + (.75 * fog) + ')'; ctx.lineWidth = 1.2;
+          [k.h, k.l].forEach(function (yy) { var l1 = P(x - .4, yy, z), l2 = P(x - .4 + 10.3, yy, z); if (l1 && l2) { ctx.beginPath(); ctx.moveTo(l1[0], l1[1]); ctx.lineTo(l2[0], l2[1]); ctx.stroke(); } });
+          ctx.setLineDash([]);
+        }
       });
-      if (!RMf) requestAnimationFrame(draw);
+      requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);
     document.documentElement.classList.add('has3d');
@@ -64,14 +88,15 @@
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' }); }
   catch (e) { renderer = null; }
   if (!renderer || !renderer.getContext()) { var nc = cv.cloneNode(); cv.parentNode.replaceChild(nc, cv); cv = nc; fallback2D(); return; }
-  renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+  var PR = Math.min(2, Math.max(1, devicePixelRatio || 1) * (innerWidth > 900 && (devicePixelRatio || 1) < 1.5 ? 1.5 : 1));
+  renderer.setPixelRatio(PR);
   renderer.setClearColor(0x000000, 1);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.35;
 
   var scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x000000, 0.03);
+  scene.fog = new THREE.FogExp2(0x000000, 0.026);
   var cam = new THREE.PerspectiveCamera(48, 1, 0.1, 200);
 
   // luci
@@ -98,16 +123,16 @@
     }
     return out;
   }
-  var N = 420, GAP = 1.15;
-  var rows = [{ z: 0, s: series(N, .02), a: 1 }, { z: -9, s: series(N, -.01), a: .75 }, { z: -20, s: series(N, .0), a: .5 }, { z: 16, s: series(N, .01), a: .4 }];
+  var N = 900, GAP = 1.15;
+  var rows = [{ z: 0, s: series(N, .02), a: 1 }, { z: -9, s: series(N, -.01), a: .75 }, { z: -20, s: series(N, .0), a: .5 }, { z: -34, s: series(N, .01), a: .35 }];
 
   var box = new THREE.BoxGeometry(1, 1, 1);
   var green = new THREE.Color(0x3ddc97), white = new THREE.Color(0xffffff), grey = new THREE.Color(0x3a3a3a), red = new THREE.Color(0xff3b4a), soft = new THREE.Color(0xbfc4c2);
   var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
   // texture morbida per il bagliore
-  var gc = document.createElement('canvas'); gc.width = gc.height = 64; var gx = gc.getContext('2d');
-  var gr = gx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  gx.fillStyle = gr; gx.fillRect(0, 0, 64, 64); var glowTex = new THREE.CanvasTexture(gc);
+  var gc = document.createElement('canvas'); gc.width = gc.height = 256; var gx = gc.getContext('2d');
+  var gr = gx.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  gx.fillStyle = gr; gx.fillRect(0, 0, 256, 256); var glowTex = new THREE.CanvasTexture(gc); glowTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   rows.forEach(function (r) {
     var lit = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ metalness: .55, roughness: .22 }), N);
     var neon = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ toneMapped: false }), N);
@@ -161,32 +186,33 @@
   function priceAt(x) { var i = Math.max(0, Math.min(N - 1, Math.round(x / GAP))); var k = front[i]; return (k.o + k.c) / 2; }
 
   var W = 0, H = 0;
-  function size() { W = innerWidth; H = innerHeight; renderer.setSize(W, H, false); cam.aspect = W / H; cam.fov = W < 700 ? 62 : 48; if (W > 900) cam.setViewOffset(W, H, -W * .22, 0, W, H); else cam.setViewOffset(W, H, -W * .05, H * .2, W, H); cam.updateProjectionMatrix(); }
+  function size() { W = innerWidth; H = innerHeight; renderer.setSize(W, H, false); cam.aspect = W / H; cam.fov = W < 700 ? 62 : 48; if (W > 900) cam.setViewOffset(W, H, -W * .06, 0, W, H); else cam.setViewOffset(W, H, 0, H * .1, W, H); cam.updateProjectionMatrix(); }
   size(); addEventListener('resize', size);
 
   var mx = 0, my = 0, tx = 0, ty = 0;
   addEventListener('pointermove', function (e) { tx = e.clientX / W - .5; ty = e.clientY / H - .5; }, { passive: true });
   var scrollT = 0; addEventListener('scroll', function () { scrollT = scrollY; }, { passive: true });
 
-  var t0 = performance.now(), smoothY = priceAt(10), run = true, camX = 0;
+  var t0 = performance.now(), smoothY = priceAt(10), run = true;
   document.addEventListener('visibilitychange', function () { run = !document.hidden; if (run) requestAnimationFrame(frame); });
   var L = N * GAP - 40;
+  var fpsN = 0, fpsT = 0, lastNow = 0;
   function frame(now) {
-    var t = RM ? 4 : (now - t0) / 1000;
+    var t = (now - t0) / 1000;
+    if (lastNow && fpsT < 3000) { fpsT += now - lastNow; fpsN++; if (fpsT >= 3000 && fpsN / 3 < 40 && PR > 1) { PR = Math.max(1, PR * .66); renderer.setPixelRatio(PR); size(); } }
+    lastNow = now;
     mx += (tx - mx) * .04; my += (ty - my) * .04;
-    var target = 6 + t * 1.6 + scrollT * .035;
-    camX += (target - camX) * .08;
-    var x = 6 + ((camX - 6) % L);
-    smoothY += (priceAt(x + 10) - smoothY) * .03;
-    var intro = RM ? 1 : Math.min(1, t / 3.2), ease = 1 - Math.pow(1 - intro, 3);
-    cam.position.set(x - 3 + mx * 3, smoothY + 1.4 + (1 - ease) * 10 - my * 2 + Math.sin(t * .3) * .4, 6.2 + (1 - ease) * 14 + mx * 1.5);
-    cam.lookAt(x + 14, smoothY + 1 + Math.sin(t * .2) * .5, -2.5);
-    cam.rotation.z += Math.sin(t * .25) * .015;
-    glow.position.set(x + 8, smoothY + 4, 3);
-    warm.position.set(x + 20, smoothY + 6, -12);
+    var x = 6 + ((6 + t * (RM ? 1.4 : 3.2) + scrollT * .02 - 6) % L);
+    smoothY += (priceAt(x + 4) - smoothY) * .03;
+    var intro = Math.min(1, t / 3.2), ease = 1 - Math.pow(1 - intro, 3);
+    cam.position.set(x - 6 + mx * 2, smoothY + 2.4 + (1 - ease) * 8 - my * 1.5 + Math.sin(t * .4) * .5, 13 + (1 - ease) * 10 + Math.sin(t * .15) * 1.2);
+    cam.lookAt(x + 2 + Math.sin(t * .1) * 1.5, smoothY + .3, -3);
+    cam.rotation.z += Math.sin(t * .25) * .012;
+    glow.position.set(x + 4, smoothY + 4, 4);
+    warm.position.set(x + 16, smoothY + 6, -10);
     dust.rotation.x = Math.sin(t * .05) * .02;
     renderer.render(scene, cam);
-    if (!RM && run) requestAnimationFrame(frame);
+    if (run) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
   document.documentElement.classList.add('has3d');
