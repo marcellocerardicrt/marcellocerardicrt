@@ -67,6 +67,15 @@ header.solid{background:rgba(0,0,0,.72);backdrop-filter:blur(14px);-webkit-backd
 .bigcta:hover .ba2{transform:rotate(-45deg)}
 @media (max-width:560px){.bigcta{gap:14px;padding:18px}.bigcta .bi{width:46px;height:46px}.bigcta .ba2{display:none}}
 
+#bg3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity .2s linear}
+.vignette{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  linear-gradient(90deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.7) 30%,rgba(0,0,0,.15) 52%,transparent 64%),
+  linear-gradient(180deg,rgba(0,0,0,.5) 0%,transparent 16%,transparent 78%,rgba(0,0,0,.7) 100%)}
+header,main,footer{position:relative;z-index:1}
+header{z-index:50}
+.has3d .scrim{background:rgba(0,0,0,.72)}
+@media (max-width:900px){.vignette{background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,transparent 12%,transparent 34%,rgba(0,0,0,.82) 52%,rgba(0,0,0,.92) 100%)}}
+
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -86,7 +95,7 @@ h1 .ln>span{display:inline-block}
 .stat span{font-size:13px;color:var(--muted)}
 
 
-.hero-in{width:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:clamp(24px,4vw,64px);align-items:center}
+.hero-in{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(24px,4vw,64px);align-items:center}
 .hero-txt{grid-column:1}
 .stats{grid-column:1/-1}
 .trio{grid-column:2;position:relative;height:clamp(380px,40vw,560px)}
@@ -266,6 +275,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 40px;font-size:13px;color
 </style>
 </head>
 <body>
+<canvas id="bg3d" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 
 <header id="top">
@@ -293,11 +304,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 40px;font-size:13px;color
       <a class="btn btn-g" href="#programma">Guarda il programma</a>
     </div>
    </div>
-    <div class="trio rv" aria-label="Schemi CRT">
-      <figure class="sch a"><img src="img/s1.png" width="420" height="642" alt="Schema CRT: candela di range e candela successiva che rompe il massimo e punta al minimo"></figure>
-      <figure class="sch b"><img src="img/s2.png" width="324" height="468" alt="Schema CRT: sweep del minimo del range e obiettivo verso il massimo"></figure>
-      <figure class="sch c"><img src="img/s3.png" width="468" height="682" alt="Schema CRT: range con due scenari, verso il massimo o verso il minimo"></figure>
-    </div>
   </div>
 </section>
 
@@ -454,6 +460,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 40px;font-size:13px;color
   </div>
 </footer>
 
+<script src="js/three.min.js" defer></script>
+<script src="js/scene.js" defer></script>
 <script>
 (function(){
   document.documentElement.classList.add('js');
@@ -503,6 +511,11 @@ footer{border-top:1px solid var(--line);padding:44px 0 40px;font-size:13px;color
     if(!RM){var io2=new IntersectionObserver(function(e){if(e[0].isIntersecting){io2.disconnect();
       var st=performance.now();(function f(t){var k=Math.min(1,(t-st)/1800),v=50-Math.sin(k*Math.PI*2)*28*(1-k);set(v);inp.value=v;if(k<1)requestAnimationFrame(f)})(st)}},{threshold:.5});io2.observe(ba)}
   })();
+
+  /* 3D: la scena si attenua dopo la prima schermata */
+  (function(){var c=document.getElementById('bg3d'),v=document.querySelector('.vignette');
+    function f(){var p=Math.min(1,scrollY/(innerHeight*.9));c.style.opacity=(1-p*.62).toFixed(3);}
+    addEventListener('scroll',f,{passive:true});f();})();
 })();
 </script>
 </body>
