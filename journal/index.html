@@ -286,6 +286,86 @@ dialog::backdrop{background:rgba(8,2,20,.7)}
 .sec{color:#f0abfc}
 footer{background:rgba(7,3,15,.6)}
 @media (prefers-reduced-motion:reduce){.bgfx i,.bgfx .floor,.bgfx .stars2{animation-duration:60s}}
+/* ---- sfondi ---- */
+.bgc,.bgphoto{position:fixed;inset:0;z-index:0;pointer-events:none;display:none;width:100vw;height:100vh}
+.bgphoto{background-size:cover;background-position:center;animation:kb 30s ease-in-out infinite alternate}
+.bgphoto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,2,12,.82),rgba(5,2,12,.45) 60%,rgba(5,2,12,.3)),linear-gradient(180deg,rgba(5,2,12,.2),rgba(5,2,12,.75))}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+body:not([data-bg=viola]) .bgfx{display:none}
+body[data-bg=money]{--vio:#d4af37;--pink:#f5d77a}
+body[data-bg=money] .btn-g,body[data-bg=oro] .btn-g{background:linear-gradient(135deg,#fff0b3,#e2b23c 45%,#9c6b12);color:#1a1205;box-shadow:0 10px 34px -8px rgba(226,178,60,.7)}
+body[data-bg=money] .stat,body[data-bg=money] .chart,body[data-bg=money] .list,body[data-bg=money] .rp-box,body[data-bg=money] .rp-chartw,body[data-bg=money] .compose,body[data-bg=money] .post{background:rgba(4,20,10,.78);border-color:rgba(212,175,55,.28)}
+body[data-bg=oro] .stat,body[data-bg=oro] .chart,body[data-bg=oro] .list,body[data-bg=oro] .rp-box,body[data-bg=oro] .rp-chartw,body[data-bg=oro] .compose,body[data-bg=oro] .post{background:rgba(20,13,4,.78);border-color:rgba(255,204,102,.28)}
+body[data-bg=notte] .btn-g{background:linear-gradient(135deg,#ff7aa2,#ff2d55 50%,#9b1b4a);box-shadow:0 10px 34px -8px rgba(255,45,85,.7)}
+body[data-bg=notte] .stat,body[data-bg=notte] .chart,body[data-bg=notte] .list,body[data-bg=notte] .rp-box,body[data-bg=notte] .rp-chartw,body[data-bg=notte] .compose,body[data-bg=notte] .post{background:rgba(14,4,24,.8);border-color:rgba(255,80,140,.28)}
+body[data-bg=foto] .stat,body[data-bg=foto] .chart,body[data-bg=foto] .list,body[data-bg=foto] .rp-box,body[data-bg=foto] .rp-chartw,body[data-bg=foto] .compose,body[data-bg=foto] .post{background:rgba(6,4,12,.78)}
+body:not([data-bg=viola]) .auth h1 em,body:not([data-bg=viola]) .top h1 em{background:linear-gradient(90deg,var(--vio),var(--pink),var(--vio));background-size:200% 100%;-webkit-background-clip:text;background-clip:text}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.bgbtn svg{width:16px;height:16px}
+.bgpick{position:fixed;z-index:500;width:300px;background:#120826;border:1px solid rgba(192,132,252,.35);border-radius:18px;padding:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);animation:pop .3s cubic-bezier(.22,1,.36,1)}
+.bgpick-h{font-weight:600;margin-bottom:12px}
+.bgpick-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bgpick button{background:none;border:none;color:#ddd;font-size:12px;cursor:pointer;display:grid;gap:6px;justify-items:center;padding:0}
+.bgpick i{display:grid;place-items:center;width:100%;aspect-ratio:1.4;border-radius:10px;border:2px solid rgba(255,255,255,.12);font-style:normal;font-size:22px;color:#fff;background:#1b1030;transition:transform .2s,border-color .2s}
+.bgpick button:hover i{transform:scale(1.05)}.bgpick button.on i{border-color:#fff;box-shadow:0 0 0 3px rgba(192,132,252,.5)}
+.bgpick-up{width:100%;margin-top:14px;cursor:pointer}
+.bgpick-n{font-size:11px;color:var(--muted);margin-top:8px;text-align:center}
+/* ---- schede ---- */
+.vtabs{overflow-x:auto}
+.vtabs button{white-space:nowrap}
+.kindseg{max-width:340px;margin-bottom:16px}
+.kindseg input[value=backtest]:checked+label{background:linear-gradient(135deg,#c084fc,#7c3aed);border-color:transparent;color:#fff}
+.pane-intro{color:#c9bde0;margin:-4px 0 16px;max-width:60rem;font-size:15px}
+/* ---- replay ---- */
+.rp-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rp-set .in{width:auto;padding:10px 14px;font-size:14px;border-radius:12px}
+.rp-set select.in{padding-right:36px}
+.rp-src{width:auto}.rp-src label{padding:9px 14px}
+.rp-file{padding:9px 14px;font-size:13px}
+.rp-msg{font-size:13px;min-height:20px;margin:10px 0 6px}.rp-msg.err{color:#ff8a93}.rp-msg.ok{color:#c4f5dd}
+.rp-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-bottom:60px}
+.rp-chartw,.rp-box{background:var(--card);border:1px solid rgba(192,132,252,.2);border-radius:16px}
+.rp-chartw{padding:14px;display:flex;flex-direction:column;min-width:0}
+.rp-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:8px;flex-wrap:wrap}.rp-head span{color:var(--muted);font-family:var(--mono);font-size:12px}
+.rp-chart{height:min(62vh,560px);min-height:340px;width:100%}
+.rp-ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.rp-ctrl .in{width:auto;padding:7px 34px 7px 12px;font-size:13px;border-radius:999px}
+.rp-hint{font-size:12px;color:var(--muted);margin-left:auto}
+.rp-side{display:grid;gap:14px;align-content:start}
+.rp-box{padding:16px}
+.rp-dir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.rp-long{background:#1f8f5f;color:#fff}.rp-long:hover{background:#27a86f}
+.rp-short{background:#c42638;color:#fff}.rp-short:hover{background:#e0303f}
+.rp-open{border:1px dashed rgba(192,132,252,.5);border-radius:12px;padding:12px;font-size:14px;display:grid;gap:8px}
+.rp-open small{color:var(--muted)}
+.rp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.rp-stats small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.rp-stats b{font-size:20px;font-weight:600}
+.rp-auto{display:flex;gap:8px;align-items:center;font-size:13px;color:#d6cdea;margin-bottom:10px}
+.rp-auto input{accent-color:#a855f7}
+.rp-list{display:grid;gap:6px;max-height:260px;overflow:auto}
+.rp-it{display:grid;grid-template-columns:52px 1fr auto 14px;gap:8px;align-items:center;font-size:13px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.03)}
+.rp-it small{color:var(--accent)}
+@media (max-width:980px){.rp-main{grid-template-columns:1fr}.rp-hint{display:none}}
+/* ---- bacheca ---- */
+.feed{max-width:680px;margin:0 auto 60px}
+.compose,.post{display:grid;grid-template-columns:44px 1fr;gap:12px;background:var(--card);border:1px solid rgba(192,132,252,.2);border-radius:18px;padding:16px}
+.compose textarea{min-height:76px;border-radius:14px}
+.cbar{display:flex;align-items:center;gap:10px;margin-top:10px}.cbar .cnt{margin-left:auto;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#c084fc,#7c3aed);box-shadow:0 0 0 2px rgba(255,255,255,.08)}
+.newposts{display:block;margin:14px auto 0}
+#posts{display:grid;gap:12px;margin-top:14px}
+.post{animation:up .5s cubic-bezier(.22,1,.36,1) both}
+.post .ph{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.post .ph b{font-weight:600}.post .ph small{color:var(--muted)}
+.post .pb{white-space:pre-wrap;word-wrap:break-word;margin-top:4px;color:#ece6f7}
+.post .pimg{margin-top:10px;border-radius:14px;max-height:420px;width:100%;object-fit:cover;border:1px solid var(--line);cursor:zoom-in}
+.post .pf{display:flex;gap:16px;margin-top:10px}
+.post .pf button{background:none;border:none;color:var(--muted);cursor:pointer;display:flex;gap:6px;align-items:center;font-size:13px;padding:4px 6px;border-radius:8px}
+.post .pf button:hover{color:#fff;background:rgba(255,255,255,.05)}
+.post .pf button.liked{color:#ff5c8a}.post .pf button.liked svg{fill:#ff5c8a;animation:pop .35s}
+.post .pf .pdel{margin-left:auto}
+.post .pf svg{width:17px;height:17px}
+@media (max-width:720px){.bgbtn span{display:none}.hdr-r{gap:6px}}
 </style>
 </head>
 <body>
@@ -296,11 +376,14 @@ footer{background:rgba(7,3,15,.6)}
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="5" height="10" rx="1" fill="#3ddc97"/><rect x="6" y="2" width="1" height="18" fill="#3ddc97"/><rect x="15" y="9" width="5" height="8" rx="1" fill="#fff"/><rect x="17" y="5" width="1" height="16" fill="#fff"/></svg>
       <span>Marcello's <b>Journal</b></span>
     </a>
+    <div class="hdr-r">
+    <button class="btn btn-o btn-s bgbtn" id="bgBtn" aria-label="Scegli lo sfondo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Sfondo</span></button>
     <div class="who" id="who" hidden>
       <span id="whoName"></span>
       <button class="btn btn-o btn-s" id="logout">Esci</button>
     </div>
     <a class="btn btn-o btn-s" href="../" id="backSite">Torna al sito</a>
+    </div>
   </div>
 </header>
 <div class="tape" aria-hidden="true"><div class="tape-in" id="tape"></div></div>
@@ -368,12 +451,15 @@ footer{background:rgba(7,3,15,.6)}
       </div>
       <button class="btn btn-g" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Nuovo trade</button>
     </div>
-    <div class="vtabs" id="vtabs" hidden>
+    <div class="vtabs" id="vtabs">
       <button class="on" data-v="j">Il mio journal</button>
-      <button data-v="u">Studenti<b id="pendN" hidden></b></button>
+      <button data-v="b">Backtest</button>
+      <button data-v="f">Bacheca</button>
+      <button data-v="u" id="tabU" hidden>Studenti<b id="pendN" hidden></b></button>
     </div>
 
     <div id="paneJ">
+      <div class="seg kindseg" role="radiogroup" aria-label="Tipo di trade"><input type="radio" name="kind" id="kd1" value="live" checked><label for="kd1">Trade reali</label><input type="radio" name="kind" id="kd2" value="backtest"><label for="kd2">Backtest</label></div>
       <div class="stats">
         <div class="stat"><small>R totali</small><strong id="sR">0</strong></div>
         <div class="stat"><small>Win rate</small><strong id="sWin">–</strong></div>
@@ -393,6 +479,27 @@ footer{background:rgba(7,3,15,.6)}
         <select class="in" id="fltPer" aria-label="Periodo"><option value="">Sempre</option><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option></select>
       </div>
       <div class="list" id="list"></div>
+    </div>
+
+    <div id="paneB" hidden>
+      <p class="pane-intro">Rivivi il mercato candela per candela: scegli strumento, timeframe e data, poi apri long o short. Ogni trade chiuso va nel journal come <b>backtest</b>, separato dai trade reali.</p>
+      <div id="replay"></div>
+    </div>
+
+    <div id="paneF" hidden>
+      <div class="feed">
+        <form class="compose" id="fPost">
+          <div class="av" id="myAv"></div>
+          <div class="cbody">
+            <textarea class="in" name="body" maxlength="600" placeholder="Condividi un trade, un'idea o una domanda…" aria-label="Scrivi un post"></textarea>
+            <div class="thumbs" id="postThumb"></div>
+            <div class="cbar"><label class="btn-x" title="Aggiungi foto"><input type="file" id="postFile" accept="image/*" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 8"/></svg></label><span class="cnt" id="postCnt">600</span><button class="btn btn-g btn-s" id="postBtn" type="submit">Pubblica</button></div>
+            <div class="msg err" id="postMsg"></div>
+          </div>
+        </form>
+        <button class="btn btn-o btn-s newposts" id="newPosts" hidden>Nuovi post</button>
+        <div id="posts"></div>
+      </div>
     </div>
 
     <div id="paneU" hidden>
@@ -466,6 +573,8 @@ footer{background:rgba(7,3,15,.6)}
 
 <script src="../js/journal-config.js"></script>
 <script src="../js/supabase.js"></script>
+<script src="../js/lightweight-charts.js"></script>
+<script src="../js/replay.js"></script>
 <script>
 (function () {
   'use strict';
@@ -520,7 +629,13 @@ footer{background:rgba(7,3,15,.6)}
       dropPhoto: async function (p) { await sb.storage.from('trade-photos').remove([p]); },
       photoUrls: async function (paths) { if (!paths.length) return {}; var r = await sb.storage.from('trade-photos').createSignedUrls(paths, 3600); var o = {}; (r.data || []).forEach(function (x) { o[x.path] = x.signedUrl; }); return o; },
       users: async function () { var r = await sb.from('profiles').select('*').order('created_at', { ascending: false }); if (r.error) throw r.error; return r.data; },
-      approve: async function (id, v) { var r = await sb.from('profiles').update({ approved: v }).eq('id', id); if (r.error) throw r.error; }
+      approve: async function (id, v) { var r = await sb.from('profiles').update({ approved: v }).eq('id', id); if (r.error) throw r.error; },
+      posts: async function () { var r = await sb.from('posts').select('*, post_likes(user_id)').order('created_at', { ascending: false }).limit(100); if (r.error) throw r.error; return r.data.map(function (p) { p.likes = (p.post_likes || []).map(function (l) { return l.user_id; }); return p; }); },
+      addPost: async function (p) { var r = await sb.from('posts').insert(p); if (r.error) throw r.error; },
+      delPost: async function (p) { if (p.image_path) await sb.storage.from('post-photos').remove([p.image_path]); var r = await sb.from('posts').delete().eq('id', p.id); if (r.error) throw r.error; },
+      like: async function (id, on) { var r = on ? await sb.from('post_likes').insert({ post_id: id }) : await sb.from('post_likes').delete().eq('post_id', id).eq('user_id', ME.id); if (r.error && r.error.code !== '23505') throw r.error; },
+      postUpload: async function (file) { var b = await shrink(file, 1600, .85), p = ME.id + '/' + Date.now() + '.jpg'; var r = await sb.storage.from('post-photos').upload(p, b, { contentType: 'image/jpeg' }); if (r.error) throw r.error; return p; },
+      postUrl: function (p) { return sb.storage.from('post-photos').getPublicUrl(p).data.publicUrl; }
     };
   } else {
     var MEM = {}, store; try { localStorage.setItem('mcj_t', '1'); store = localStorage; } catch (e) { store = { getItem: function (k) { return k in MEM ? MEM[k] : null; }, setItem: function (k, v) { MEM[k] = String(v); }, removeItem: function (k) { delete MEM[k]; } }; }
@@ -542,7 +657,13 @@ footer{background:rgba(7,3,15,.6)}
       dropPhoto: async function () {},
       photoUrls: async function (paths) { var o = {}; paths.forEach(function (p) { o[p] = p; }); return o; },
       users: async function () { return []; },
-      approve: async function () {}
+      approve: async function () {},
+      posts: async function () { return (LS('mcj_posts') || []).slice().reverse(); },
+      addPost: async function (p) { var a = LS('mcj_posts') || []; p.id = 'p' + Date.now(); p.user_id = 'demo'; p.created_at = new Date().toISOString(); p.likes = []; a.push(p); LS('mcj_posts', a); },
+      delPost: async function (p) { LS('mcj_posts', (LS('mcj_posts') || []).filter(function (x) { return x.id !== p.id; })); },
+      like: async function (id, on) { var a = LS('mcj_posts') || []; a.forEach(function (x) { if (x.id === id) { x.likes = x.likes || []; if (on) x.likes.push('demo'); else x.likes = x.likes.filter(function (u) { return u !== 'demo'; }); } }); LS('mcj_posts', a); },
+      postUpload: async function (file) { return blobToData(await shrink(file, 1000, .72)); },
+      postUrl: function (p) { return p; }
     };
     $('#demo').hidden = false;
   }
@@ -591,7 +712,7 @@ footer{background:rgba(7,3,15,.6)}
     $('#whoName').textContent = ME.email; $('#hiName').textContent = name.split(' ')[0];
     if (!PROF || (!PROF.approved && !PROF.is_admin)) { show('vPending'); return; }
     show('vApp');
-    $('#vtabs').hidden = !PROF.is_admin;
+    $('#tabU').hidden = !PROF.is_admin; ME.display = name; $('#myAv').textContent = name.charAt(0).toUpperCase();
     await load();
     if (PROF.is_admin) loadUsers();
   }
@@ -663,10 +784,12 @@ footer{background:rgba(7,3,15,.6)}
     });
   }
   ['fltAsset', 'fltModel', 'fltRes', 'fltPer'].forEach(function (id) { $('#' + id).addEventListener('change', render); });
+  document.querySelectorAll('input[name=kind]').forEach(function (r) { r.addEventListener('change', render); });
   function filtered() {
     var a = $('#fltAsset').value, m = $('#fltModel').value, r = $('#fltRes').value, p = +$('#fltPer').value;
     var since = p ? new Date(Date.now() - p * 864e5).toISOString().slice(0, 10) : '';
-    return TRADES.filter(function (t) { return (!a || t.asset === a) && (!m || t.model === m) && (!r || t.result === r) && (!since || t.trade_date >= since); });
+    var kd = (document.querySelector('input[name=kind]:checked') || {}).value || 'live';
+    return TRADES.filter(function (t) { return ((t.kind || 'live') === kd) && (!a || t.asset === a) && (!m || t.model === m) && (!r || t.result === r) && (!since || t.trade_date >= since); });
   }
   function render() {
     var L = filtered(), closed = L.filter(function (t) { return t.result && t.result !== 'open'; });
@@ -684,7 +807,7 @@ footer{background:rgba(7,3,15,.6)}
     chart(closed);
     if (!L.length) {
       $('#list').innerHTML = TRADES.length ? '<div class="nolist"><strong>Nessun trade con questi filtri</strong>Prova a cambiare asset, modello o periodo.</div>'
-        : '<div class="nolist"><strong>Il tuo journal è vuoto</strong>Aggiungi il primo trade con il pulsante “Nuovo trade”.</div>';
+        : ((document.querySelector('input[name=kind]:checked') || {}).value === 'backtest' ? '<div class="nolist"><strong>Nessun backtest salvato</strong>Apri la scheda “Backtest” e fai il replay di un grafico: i trade chiusi finiscono qui.</div>' : '<div class="nolist"><strong>Il tuo journal è vuoto</strong>Aggiungi il primo trade con il pulsante “Nuovo trade”.</div>');
       return;
     }
     var R = { win: 'Win', loss: 'Loss', be: 'BE', open: 'Aperto' };
@@ -821,7 +944,7 @@ footer{background:rgba(7,3,15,.6)}
     };
     if (PHOTOS.some(function (p) { return p.indexOf('tmp') === 0; })) { msg.textContent = 'Aspetta che le foto finiscano di caricarsi.'; return; }
     if (res !== 'open' && t.r_result == null) { msg.textContent = 'Scrivi quanti R hai ottenuto (es. 3, -1 oppure 0).'; return; }
-    if (EDIT) t.id = EDIT.id;
+    if (EDIT) t.id = EDIT.id; else t.kind = (document.querySelector('input[name=kind]:checked') || {}).value || 'live';
     $('#saveBtn').disabled = true;
     try { await DB.save(t); LASTID = t.id || null;
       if (res === 'win') { var rb = $('#saveBtn').getBoundingClientRect(); burst(rb.left + rb.width / 2, rb.top); }
@@ -841,7 +964,10 @@ footer{background:rgba(7,3,15,.6)}
   document.querySelectorAll('#vtabs button').forEach(function (b) {
     b.addEventListener('click', function () {
       document.querySelectorAll('#vtabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
-      $('#paneJ').hidden = b.dataset.v !== 'j'; $('#paneU').hidden = b.dataset.v !== 'u'; $('#addBtn').hidden = b.dataset.v !== 'j';
+      var v = b.dataset.v;
+      $('#paneJ').hidden = v !== 'j'; $('#paneU').hidden = v !== 'u'; $('#paneB').hidden = v !== 'b'; $('#paneF').hidden = v !== 'f'; $('#addBtn').hidden = v !== 'j';
+      if (v === 'b') startReplay(); else if (RP) RP.stop();
+      if (v === 'f') loadPosts(); else clearInterval(FEEDT);
     });
   });
   async function loadUsers() {
@@ -863,8 +989,87 @@ footer{background:rgba(7,3,15,.6)}
     b.disabled = true; try { await DB.approve(b.dataset.u, b.dataset.a === '1'); } catch (err) { alert(IT(err)); } loadUsers();
   });
 
+  /* ---------- backtest (replay) ---------- */
+  var RP = null, TFMAP = { '1m': 'M1', '5m': 'M5', '15m': 'M15', '1h': 'H1', '4h': 'H4', '1d': 'Daily' };
+  function startReplay() {
+    if (RP) return;
+    if (!window.Replay || !window.LightweightCharts) { $('#replay').innerHTML = '<div class="nolist">Il replay non si è caricato. Ricarica la pagina.</div>'; return; }
+    RP = Replay.init($('#replay'), {
+      models: MODELS,
+      onSave: async function (r) {
+        var d0 = new Date(r.t0 * 1000), d1 = new Date(r.t1 * 1000), p2 = function (n) { return String(n).padStart(2, '0'); };
+        var t = {
+          kind: 'backtest', trade_date: d0.getFullYear() + '-' + p2(d0.getMonth() + 1) + '-' + p2(d0.getDate()), trade_time: p2(d0.getHours()) + ':' + p2(d0.getMinutes()), exit_time: p2(d1.getHours()) + ':' + p2(d1.getMinutes()),
+          session: session(p2(d0.getHours()) + ':' + p2(d0.getMinutes())), asset: r.sym.toUpperCase().slice(0, 20), direction: r.dir, timeframe: TFMAP[r.tf] || r.tf, model: r.model,
+          entry: +r.entry.toPrecision(8), stop: +r.sl.toPrecision(8), target: +r.tp.toPrecision(8), rr_planned: r.rr, result: r.res, r_result: r.r, photos: [], emotions: [], notes: 'Trade dal replay di backtest'
+        };
+        await DB.save(t); TRADES.unshift(t); fillFilters(); render();
+      },
+      onResult: function (r) { toast(r.res === 'win' ? 'Target preso: ' + fmtR(r.r) : r.res === 'loss' ? 'Stop preso: ' + fmtR(r.r) : 'Trade chiuso: ' + fmtR(r.r)); }
+    });
+  }
+
+  /* ---------- bacheca ---------- */
+  var FEEDT = 0, POSTS = [], PIMG = null, PIMGURL = '';
+  function ago(iso) { var s = (Date.now() - new Date(iso)) / 1000; if (s < 60) return 'ora'; if (s < 3600) return Math.floor(s / 60) + ' min'; if (s < 86400) return Math.floor(s / 3600) + ' h'; if (s < 604800) return Math.floor(s / 86400) + ' g'; return new Date(iso).toLocaleDateString('it-IT'); }
+  var AVC = ['#c084fc,#7c3aed', '#f0abfc,#c026d3', '#93c5fd,#4f46e5', '#fcd34d,#d97706', '#6ee7b7,#059669', '#fda4af,#e11d48'];
+  function avStyle(id) { var h = 0; String(id).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) | 0; }); return 'background:linear-gradient(135deg,' + AVC[Math.abs(h) % AVC.length] + ')'; }
+  function linkify(t) { return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener nofollow" style="color:#d8b4fe;text-decoration:underline">$1</a>'); }
+  async function loadPosts(silent) {
+    clearInterval(FEEDT); FEEDT = setInterval(function () { if (!document.hidden) loadPosts(true); }, 30000);
+    var P; try { P = await DB.posts(); } catch (e) { $('#posts').innerHTML = '<div class="nolist"><strong>Bacheca non disponibile</strong>' + esc(IT(e)) + '</div>'; return; }
+    if (silent && POSTS.length && P.length && P[0].id !== POSTS[0].id) { $('#newPosts').hidden = false; $('#newPosts').onclick = function () { $('#newPosts').hidden = true; POSTS = P; paintPosts(); }; return; }
+    POSTS = P; paintPosts();
+  }
+  function paintPosts() {
+    if (!POSTS.length) { $('#posts').innerHTML = '<div class="nolist"><strong>Ancora nessun post</strong>Scrivi il primo: un trade, un\'idea, una domanda.</div>'; return; }
+    $('#posts').innerHTML = POSTS.map(function (p, i) {
+      var mine = p.user_id === ME.id, liked = (p.likes || []).indexOf(ME.id) > -1 || (!LIVE && (p.likes || []).indexOf('demo') > -1), nm = p.author_name || 'Trader';
+      return '<article class="post" style="animation-delay:' + Math.min(i, 10) * 40 + 'ms"><div class="av" style="' + avStyle(p.user_id) + '">' + esc(nm.charAt(0).toUpperCase()) + '</div><div>' +
+        '<div class="ph"><b>' + esc(nm) + '</b><small>· ' + ago(p.created_at) + '</small></div>' +
+        '<div class="pb">' + linkify(p.body || '') + '</div>' +
+        (p.image_path ? '<img class="pimg" loading="lazy" alt="Foto del post" src="' + esc(DB.postUrl(p.image_path)) + '">' : '') +
+        '<div class="pf"><button data-like="' + esc(p.id) + '" class="' + (liked ? 'liked' : '') + '" aria-label="Mi piace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4 6.3 4c2.2 0 3.7 1.3 4.7 2.7C12 5.3 13.5 4 15.7 4c4 0 5.9 4.4 4.3 7.7C19.5 16.4 12 21 12 21z"/></svg>' + ((p.likes || []).length || '') + '</button>' +
+        ((mine || (PROF && PROF.is_admin)) ? '<button class="pdel" data-del="' + esc(p.id) + '">Elimina</button>' : '') + '</div></div></article>';
+    }).join('');
+  }
+  $('#posts').addEventListener('click', async function (e) {
+    var im = e.target.closest('.pimg'); if (im) { lightbox(im.src); return; }
+    var lk = e.target.closest('button[data-like]'), dl = e.target.closest('button[data-del]');
+    if (lk) {
+      var p = POSTS.find(function (x) { return String(x.id) === lk.dataset.like; }), me = LIVE ? ME.id : 'demo', on = (p.likes || []).indexOf(me) < 0;
+      p.likes = on ? (p.likes || []).concat(me) : p.likes.filter(function (u) { return u !== me; }); paintPosts();
+      try { await DB.like(p.id, on); } catch (err) { toast('Non riesco a salvare il mi piace'); }
+    }
+    if (dl) {
+      if (dl.dataset.sure !== '1') { dl.dataset.sure = '1'; dl.textContent = 'Conferma'; setTimeout(function () { dl.dataset.sure = ''; dl.textContent = 'Elimina'; }, 3000); return; }
+      var q = POSTS.find(function (x) { return String(x.id) === dl.dataset.del; });
+      try { await DB.delPost(q); POSTS = POSTS.filter(function (x) { return x !== q; }); paintPosts(); toast('Post eliminato'); } catch (err) { toast(IT(err)); }
+    }
+  });
+  var FP = $('#fPost');
+  FP.body.addEventListener('input', function () { $('#postCnt').textContent = 600 - FP.body.value.length; });
+  $('#postFile').addEventListener('change', function (e) {
+    var f = e.target.files[0]; e.target.value = ''; if (!f) return; PIMG = f; PIMGURL = URL.createObjectURL(f);
+    $('#postThumb').innerHTML = '<div class="th"><img src="' + PIMGURL + '" alt="Anteprima foto"><button type="button" aria-label="Rimuovi foto">×</button></div>';
+  });
+  $('#postThumb').addEventListener('click', function (e) { if (e.target.closest('button')) { PIMG = null; $('#postThumb').innerHTML = ''; } });
+  FP.addEventListener('submit', async function (e) {
+    e.preventDefault(); var body = FP.body.value.trim(), m = $('#postMsg'); m.textContent = '';
+    if (!body && !PIMG) { m.textContent = 'Scrivi qualcosa o aggiungi una foto.'; return; }
+    $('#postBtn').disabled = true;
+    try {
+      var path = PIMG ? await DB.postUpload(PIMG) : null;
+      await DB.addPost({ body: body, image_path: path, author_name: (ME.display || ME.email.split('@')[0]).slice(0, 40) });
+      FP.reset(); PIMG = null; $('#postThumb').innerHTML = ''; $('#postCnt').textContent = '600'; toast('Post pubblicato'); await loadPosts();
+    } catch (err) { m.textContent = /quota/i.test(err && (err.name + err.message)) ? 'Spazio dell’anteprima pieno: prova senza foto.' : IT(err); }
+    finally { $('#postBtn').disabled = false; }
+  });
+
   if (/type=recovery/.test(location.hash)) show('vReset'); else boot();
 })();
 </script>
+<script src="../js/journal-bg.js"></script>
+<script>JournalBG.picker(document.getElementById('bgBtn'));</script>
 </body>
 </html>
