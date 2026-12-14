@@ -7,13 +7,21 @@
     { id: 'money', name: 'Money', sw: 'linear-gradient(135deg,#0b2a17,#2f7a47 55%,#d4af37)' },
     { id: 'oro', name: 'Oro', sw: 'radial-gradient(circle at 40% 35%,#ffe29a,#b8862b 45%,#1a1206 80%)' },
     { id: 'notte', name: 'Night drive', sw: 'linear-gradient(180deg,#1a0633,#ff2d55 70%,#ffb199)' },
+    { id: 'p-soldi', name: 'Soldi', img: 'soldi' },
+    { id: 'p-contanti', name: 'Contanti', img: 'contanti' },
+    { id: 'p-ufficio', name: 'Ufficio', img: 'ufficio' },
+    { id: 'p-jet', name: 'Jet e 911', img: 'jet' },
+    { id: 'p-lambo', name: 'Lambo', img: 'lambo' },
+    { id: 'p-porsche', name: 'Porsche', img: 'porsche' },
     { id: 'foto', name: 'La tua foto', sw: '' }
   ];
+  var IMGDIR = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/js\/journal-bg\.js.*$/, '') : '../') + 'img/bg/';
+  function themeOf(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i]; return null; }
   var store; try { localStorage.setItem('mcj_t', '1'); store = localStorage; } catch (e) { var M = {}; store = { getItem: function (k) { return M[k] || null; }, setItem: function (k, v) { M[k] = v; }, removeItem: function (k) { delete M[k]; } }; }
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cv = document.createElement('canvas'), ctx = cv.getContext('2d'), raf = 0, theme = null, W = 0, H = 0, dpr = Math.min(1.5, devicePixelRatio || 1), items = [];
   cv.className = 'bgc'; cv.setAttribute('aria-hidden', 'true');
-  var photo = document.createElement('div'); photo.className = 'bgphoto'; photo.setAttribute('aria-hidden', 'true');
+  var photo = document.createElement('div'); photo.className = 'bgphoto'; photo.setAttribute('aria-hidden', 'true'); photo.innerHTML = '<div class="bgimg"></div>';
   document.body.prepend(photo); document.body.prepend(cv);
   function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   addEventListener('resize', function () { size(); if (theme) seed(theme); });
@@ -116,10 +124,14 @@
     if (id === 'foto' && !store.getItem(PKEY)) id = 'viola';
     theme = id; store.setItem(KEY, id);
     cancelAnimationFrame(raf); last = 0;
-    document.body.dataset.bg = id;
+    document.body.dataset.bg = id.indexOf('p-') === 0 ? 'foto' : id;
     cv.style.display = (id === 'money' || id === 'oro' || id === 'notte') ? 'block' : 'none';
-    photo.style.display = id === 'foto' ? 'block' : 'none';
-    if (id === 'foto') photo.style.backgroundImage = 'url("' + store.getItem(PKEY) + '")';
+    var T = themeOf(id), src = id === 'foto' ? store.getItem(PKEY) : (T.img ? IMGDIR + T.img + '.jpg' : '');
+    photo.style.display = src ? 'block' : 'none';
+    if (src) {
+      photo.style.setProperty('--img', 'url("' + src + '")'); photo.classList.remove('tall');
+      var probe = new Image(); probe.onload = function () { photo.classList.toggle('tall', probe.height > probe.width * 1.1); }; probe.src = src;
+    }
     if (cv.style.display === 'block') { seed(id); raf = requestAnimationFrame(frame); }
     document.querySelectorAll('.bgpick button[data-bg]').forEach(function (b) { b.classList.toggle('on', b.dataset.bg === id); });
   }
@@ -136,7 +148,7 @@
   function picker(btn) {
     var pop = document.createElement('div'); pop.className = 'bgpick'; pop.hidden = true;
     pop.innerHTML = '<div class="bgpick-h">Scegli lo sfondo</div><div class="bgpick-g">' + THEMES.map(function (t) {
-      return '<button type="button" data-bg="' + t.id + '"><i style="' + (t.sw ? 'background:' + t.sw : '') + '"' + (t.id === 'foto' ? ' class="ph"' : '') + '></i><span>' + t.name + '</span></button>';
+      return '<button type="button" data-bg="' + t.id + '"><i style="' + (t.img ? 'background:url(' + IMGDIR + t.img + '-t.jpg) center/cover' : t.sw ? 'background:' + t.sw : '') + '"' + (t.id === 'foto' ? ' class="ph"' : '') + '></i><span>' + t.name + '</span></button>';
     }).join('') + '</div><label class="btn btn-o btn-s bgpick-up"><input type="file" accept="image/*" hidden>Carica una tua foto</label><p class="bgpick-n">La foto resta salvata su questo dispositivo.</p>';
     document.body.appendChild(pop);
     function place() { var r = btn.getBoundingClientRect(); pop.style.top = (r.bottom + 10) + 'px'; pop.style.right = Math.max(10, innerWidth - r.right) + 'px'; }
