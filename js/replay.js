@@ -1,7 +1,10 @@
 /* Backtest: replay del grafico candela per candela, con trade simulati */
 (function () {
   'use strict';
-  var CRYPTO = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT', 'BNBUSDT', 'DOGEUSDT', 'ADAUSDT', 'AVAXUSDT', 'LINKUSDT', 'LTCUSDT', 'DOTUSDT', 'TONUSDT', 'TRXUSDT', 'SUIUSDT', 'PEPEUSDT', 'SHIBUSDT', 'NEARUSDT', 'APTUSDT', 'ARBUSDT', 'OPUSDT', 'INJUSDT', 'PAXGUSDT', 'ETHBTC', 'SOLBTC'];
+  var FUT = { XAUUSDT: 'XAUUSD', XAGUSDT: 'XAGUSD' };   // oro e argento: futures perpetui Binance
+  var FX = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURGBP', 'EURJPY', 'GBPJPY', 'DXY', 'NAS100', 'SPX500', 'US30', 'GER40'];
+  var FXMAX = { '1m': 7, '5m': 59, '15m': 59, '1h': 720, '4h': 720 };   // giorni di storico disponibili per forex e indici
+  var CRYPTO = ['XAUUSDT', 'XAGUSDT', 'BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT', 'BNBUSDT', 'DOGEUSDT', 'ADAUSDT', 'AVAXUSDT', 'LINKUSDT', 'LTCUSDT', 'DOTUSDT', 'TONUSDT', 'TRXUSDT', 'SUIUSDT', 'PEPEUSDT', 'SHIBUSDT', 'NEARUSDT', 'APTUSDT', 'ARBUSDT', 'OPUSDT', 'INJUSDT', 'PAXGUSDT', 'ETHBTC', 'SOLBTC'];
   var TF = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400 };
   var HOSTS = ['https://api.binance.com', 'https://data-api.binance.vision'];
   var TZ = -new Date().getTimezoneOffset() * 60;   // il grafico mostra l'ora locale
@@ -9,13 +12,30 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function fmtR(n) { return (n > 0 ? '+' : '') + (Math.round(n * 100) / 100).toString().replace('.', ',') + 'R'; }
   function dec(p) { var a = Math.abs(p); return a >= 1000 ? 2 : a >= 10 ? 3 : a >= 1 ? 5 : 6; }
+  function nm(s) { return FUT[s] || s.replace(/(USDT|BTC)$/, '/$1'); }
   function fmtP(p) { return p == null ? '' : (+p).toFixed(dec(p)); }
 
+  async function fetchFX(sym, tf, startMs, limit) {
+    var C = window.JOURNAL_CONFIG || {};
+    if (!C.supabaseUrl || !C.supabaseAnonKey) throw new Error('Forex, DXY e indici funzionano solo nel journal online.');
+    var from = Math.floor(startMs / 1000), to = from + Math.ceil(limit * TF[tf] * (tf === '1d' ? 1.5 : 1.8)), now = Date.now() / 1000;
+    if (FXMAX[tf] && now - from > FXMAX[tf] * 86400) {
+      if (now - (from + limit * TF[tf]) > FXMAX[tf] * 86400) throw new Error('Per ' + sym + ' in ' + tf + ' lo storico arriva solo agli ultimi ' + FXMAX[tf] + ' giorni: scegli una data più recente oppure un timeframe più alto (1h, 4h, 1D).');
+      from = Math.ceil(now - FXMAX[tf] * 86400 + 3600);
+    }
+    var r = await fetch(C.supabaseUrl + '/functions/v1/candles?symbol=' + sym + '&tf=' + tf + '&from=' + from + '&to=' + to, { headers: { apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey } });
+    if (r.status === 404) throw new Error('Manca la funzione "candles" su Supabase: segui le istruzioni per attivarla.');
+    var j = await r.json().catch(function () { return {}; });
+    if (j.error) throw new Error(/last (\d+) days/.test(j.error) ? 'Per ' + sym + ' in ' + tf + ' lo storico arriva solo agli ultimi ' + RegExp.$1 + ' giorni: scegli una data più recente o un timeframe più alto.' : 'Dati non disponibili (' + j.error + ')');
+    if (!r.ok) throw new Error('Dati non disponibili (HTTP ' + r.status + ')');
+    return (j.bars || []).slice(0, limit);
+  }
   async function fetchBinance(sym, tf, startMs, limit) {
+    if (FX.indexOf(sym) > -1) return fetchFX(sym, tf, startMs, limit);
     var last;
-    for (var i = 0; i < HOSTS.length; i++) {
+    for (var i = 0; i < (FUT[sym] ? 1 : HOSTS.length); i++) {
       try {
-        var r = await fetch(HOSTS[i] + '/api/v3/klines?symbol=' + sym + '&interval=' + tf + '&startTime=' + Math.floor(startMs) + '&limit=' + (limit || 1000));
+        var r = await fetch((FUT[sym] ? 'https://fapi.binance.com/fapi/v1' : HOSTS[i] + '/api/v3') + '/klines?symbol=' + sym + '&interval=' + tf + '&startTime=' + Math.floor(startMs) + '&limit=' + (limit || 1000));
         if (!r.ok) throw new Error('HTTP ' + r.status);
         var j = await r.json();
         return j.map(function (k) { return { time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4] }; });
@@ -66,7 +86,7 @@
       '<div class="rp-main">' +
         '<div class="rp-chartw tv">' +
           '<div class="tv-top">' +
-            '<select class="tv-sym" id="rpSym" aria-label="Strumento">' + CRYPTO.map(function (s) { return '<option value="' + s + '">' + s.replace(/(USDT|BTC)$/, '/$1') + (s === 'PAXGUSDT' ? ' (oro)' : '') + '</option>'; }).join('') + '</select>' +
+            '<select class="tv-sym" id="rpSym" aria-label="Strumento"><optgroup label="Forex, DXY e indici">' + FX.map(function (s) { return '<option value="' + s + '">' + s + '</option>'; }).join('') + '</optgroup><optgroup label="Oro, argento e crypto">' + CRYPTO.map(function (s) { return '<option value="' + s + '"' + (s === 'XAUUSDT' ? ' selected' : '') + '>' + nm(s) + (s === 'XAUUSDT' ? ' (oro)' : s === 'XAGUSDT' ? ' (argento)' : s === 'PAXGUSDT' ? ' (token oro)' : '') + '</option>'; }).join('') + '</optgroup></select>' +
             '<div class="tv-tfs" id="rpTfs">' + Object.keys(TF).map(function (t) { return '<button type="button" data-tf="' + t + '"' + (t === '15m' ? ' class="on"' : '') + '>' + t.replace('d', 'D') + '</button>'; }).join('') + '</div><input type="hidden" id="rpTf" value="15m">' +
             '<input class="tv-in" type="datetime-local" id="rpStart" aria-label="Data di inizio">' +
             '<button class="tv-go" id="rpLoad">▶ Avvia replay</button>' +
@@ -263,7 +283,7 @@
           var back = await fetchBinance(sym, tf, (startS - TF[tf] * 300) * 1000, 300);
           var fwd = await fetchBinance(sym, tf, startS * 1000, 1000);
           ALL = back.filter(function (b) { return b.time < startS; }).concat(fwd);
-          pos = ALL.filter(function (b) { return b.time < startS; }).length; more = fwd.length === 1000;
+          pos = ALL.filter(function (b) { return b.time < startS; }).length; more = hasMore(fwd);
         }
         if (ALL.length < 10 || pos >= ALL.length) throw new Error('Nessuna candela per questa data.');
         if (pos < 1) pos = 1;
@@ -272,17 +292,18 @@
         series.setData(ALL.slice(0, pos).map(shift));
         chart.timeScale().scrollToRealTime();
         $('#rpTitle').hidden = true; DR = []; setTool('cursor');
-        price(); msg('Replay pronto: premi Play oppure avanza una candela alla volta.', 'ok');
+        price(); msg(ALL[0].time > startS ? 'Per ' + nm(sym) + ' i dati partono dal ' + new Date(ALL[0].time * 1000).toLocaleDateString('it-IT') + ': il replay parte da lì.' : 'Replay pronto: premi Play oppure avanza una candela alla volta.', 'ok');
       } catch (e) { msg(e.message, 'err'); }
       finally { $('#rpLoad').disabled = false; }
     });
 
-    function price() { var b = ALL[pos - 1]; if (!b) return; var d = new Date(b.time * 1000); $('#rpPx').textContent = sym.replace(/(USDT|BTC)$/, '/$1') + ' · ' + tf + ' · ' + d.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' · ' + fmtP(b.close); }
+    function hasMore(a) { return FX.indexOf(sym) > -1 ? a.length > 0 && a[a.length - 1].time < Date.now() / 1000 - 2 * TF[tf] : a.length === 1000; }
+    function price() { var b = ALL[pos - 1]; if (!b) return; var d = new Date(b.time * 1000); $('#rpPx').textContent = nm(sym) + ' · ' + tf + ' · ' + d.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' · ' + fmtP(b.close); }
 
     async function step() {
       if (!series) return false;
       if (pos >= ALL.length) {
-        if (more && !loadingMore) { loadingMore = true; try { var nx = await fetchBinance(sym, tf, (ALL[ALL.length - 1].time + TF[tf]) * 1000, 1000); ALL = ALL.concat(nx); more = nx.length === 1000; } catch (e) { msg(e.message, 'err'); more = false; } loadingMore = false; }
+        if (more && !loadingMore) { loadingMore = true; try { var nx = await fetchBinance(sym, tf, (ALL[ALL.length - 1].time + TF[tf]) * 1000, 1000); ALL = ALL.concat(nx); more = hasMore(nx); } catch (e) { msg(e.message, 'err'); more = false; } loadingMore = false; }
         if (pos >= ALL.length) { stop(); msg('Fine dei dati disponibili.', ''); return false; }
       }
       var b = ALL[pos++]; series.update(shift(b)); check(b); price(); redraw(); return true;
@@ -393,7 +414,7 @@
       markers.push({ time: b.time + TZ, position: 'inBar', color: res === 'win' ? '#3ddc97' : res === 'loss' ? '#ff3b4a' : '#cfcfcf', shape: 'circle', text: fmtR(r) });
       series.setMarkers(markers);
       lines.forEach(function (l) { series.removePriceLine(l); }); lines = [];
-      var rec = { sym: sym, tf: tf, dir: t.dir, label: t.label, entry: t.entry, sl: t.sl, tp: t.tp, rr: t.rr, r: r, res: res, t0: t.t0, t1: b.time, model: t.model, saved: false };
+      var rec = { sym: FUT[sym] || sym, tf: tf, dir: t.dir, label: t.label, entry: t.entry, sl: t.sl, tp: t.tp, rr: t.rr, r: r, res: res, t0: t.t0, t1: b.time, model: t.model, saved: false };
       done.unshift(rec); trade = null; showOpen(); stats();
       if (opt.onResult) opt.onResult(rec);
       if ($('#rpAuto').checked && opt.onSave) { opt.onSave(rec).then(function () { rec.saved = true; stats(); }).catch(function (e) { msg('Trade non salvato nel journal: ' + (e.message || e), 'err'); }); }
