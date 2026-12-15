@@ -23,8 +23,8 @@
       if (now - (from + limit * TF[tf]) > FXMAX[tf] * 86400) throw new Error('Per ' + sym + ' in ' + tf + ' lo storico arriva solo agli ultimi ' + FXMAX[tf] + ' giorni: scegli una data più recente oppure un timeframe più alto (1h, 4h, 1D).');
       from = Math.ceil(now - FXMAX[tf] * 86400 + 3600);
     }
-    var r = await fetch(C.supabaseUrl + '/functions/v1/candles?symbol=' + sym + '&tf=' + tf + '&from=' + from + '&to=' + to, { headers: { apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey } });
-    if (r.status === 404) throw new Error('Manca la funzione "candles" su Supabase: segui le istruzioni per attivarla.');
+    var r = await fetch(C.supabaseUrl + '/functions/v1/clever-function?symbol=' + sym + '&tf=' + tf + '&from=' + from + '&to=' + to, { headers: { apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey } });
+    if (r.status === 404) throw new Error('Manca la funzione dei dati su Supabase: segui le istruzioni per attivarla.');
     var j = await r.json().catch(function () { return {}; });
     if (j.error) throw new Error(/last (\d+) days/.test(j.error) ? 'Per ' + sym + ' in ' + tf + ' lo storico arriva solo agli ultimi ' + RegExp.$1 + ' giorni: scegli una data più recente o un timeframe più alto.' : 'Dati non disponibili (' + j.error + ')');
     if (!r.ok) throw new Error('Dati non disponibili (HTTP ' + r.status + ')');
